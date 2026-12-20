@@ -5,10 +5,6 @@ import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { KINETIC_EASE, RollingText } from './KineticPrimitives';
 
-/* -------------------------------------------------------------------------- */
-/* Hoisted miniature StackMatch logo mark (matches /favicon.svg geometry)     */
-/* -------------------------------------------------------------------------- */
-
 function LogoShapeMark({ size = 24, variant = 'solid' }) {
     const isOutline = variant === 'outline';
     const isSoft = variant === 'soft';
@@ -66,10 +62,6 @@ function LogoShapeMark({ size = 24, variant = 'solid' }) {
     );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Deterministic logo particle specs (spread above & around, converge to 0,0) */
-/* -------------------------------------------------------------------------- */
-
 const LOGO_PARTICLES = [
     { id: 1, x: -290, y: -185, rotate: -44, size: 28, variant: 'solid', arriveAt: 0.78 },
     { id: 2, x: -210, y: -220, rotate: 28, size: 20, variant: 'outline', arriveAt: 0.82 },
@@ -118,7 +110,6 @@ export const ClosingCTA = () => {
     const { user } = useAuth();
     const sectionRef = useRef(null);
 
-    // Finishes assembling right as the CTA section settles into the viewport
     const { scrollYProgress } = useScroll({
         target: sectionRef,
         offset: ['start 96%', 'end 90%'],
@@ -130,16 +121,13 @@ export const ClosingCTA = () => {
         mass: 0.65,
     });
 
-    // The "Match now" button coalesces out of the converging particles
     const buttonScale = useTransform(smoothProgress, [0.55, 0.88], [0.76, 1]);
     const buttonOpacity = useTransform(smoothProgress, [0.52, 0.84], [0.12, 1]);
     const buttonY = useTransform(smoothProgress, [0.55, 0.88], [10, 0]);
 
-    // Soft electric lime ring pulse when the logo particles snap into the pill
     const pulseScale = useTransform(smoothProgress, [0.68, 0.96], [0.72, 1.48]);
     const pulseOpacity = useTransform(smoothProgress, [0.66, 0.8, 0.98], [0, 0.55, 0]);
 
-    // Secondary action fades in right after the button forms
     const secondaryOpacity = useTransform(smoothProgress, [0.76, 0.96], [0, 1]);
     const secondaryY = useTransform(smoothProgress, [0.76, 0.96], [8, 0]);
 
@@ -149,7 +137,6 @@ export const ClosingCTA = () => {
             className="relative overflow-hidden bg-[#163300] pt-28 pb-20 text-white sm:pt-36 sm:pb-24"
             aria-label="Get started"
         >
-            {/* Subtle background grid + top lime glow */}
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-20"
@@ -166,22 +153,12 @@ export const ClosingCTA = () => {
 
             <div className="relative z-10 mx-auto max-w-[var(--container)] px-4 sm:px-8 lg:px-12">
                 <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-                    <motion.p
-                        initial={{ opacity: 0, y: 14 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ duration: 0.5, ease: KINETIC_EASE }}
-                        className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#9FE870]"
-                    >
-                        
-                    </motion.p>
-
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, amount: 0.2 }}
                         transition={{ duration: 0.6, delay: 0.06, ease: KINETIC_EASE }}
-                        className="mt-4 font-[family-name:var(--font-display)] text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] text-white sm:text-5xl lg:text-6xl"
+                        className="font-[family-name:var(--font-display)] text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] text-white sm:text-5xl lg:text-6xl"
                     >
                         Check the match before you hit send.
                     </motion.h2>
@@ -193,15 +170,13 @@ export const ClosingCTA = () => {
                         transition={{ duration: 0.55, delay: 0.12, ease: KINETIC_EASE }}
                         className="mt-5 max-w-lg text-sm leading-relaxed text-zinc-300 sm:text-base"
                     >
-                        Score your resume against the JD, export a tailored Overleaf{' '}
-                        <code className="font-mono text-[#9FE870]">.tex</code> file, draft your
-                        outreach, and download your Prep Roadmap PDF in one workspace.
+                        Hybrid ATS scoring, L1–L4 verified tailoring, Overleaf{' '}
+                        <code className="font-mono text-[#9FE870]">.tex</code> export, and prep
+                        roadmaps in one workspace.
                     </motion.p>
 
-                    {/* Particle convergence stage anchored directly on the Match now button */}
                     <div className="mt-12 flex flex-col items-center gap-4 sm:mt-14">
                         <div className="relative inline-flex items-center justify-center">
-                            {/* Logo-shaped particles raining down & snapping into (0, 0) */}
                             <div
                                 aria-hidden="true"
                                 className="pointer-events-none absolute inset-0 flex items-center justify-center"
@@ -214,14 +189,12 @@ export const ClosingCTA = () => {
                                     />
                                 ))}
 
-                                {/* Electric lime lock-in pulse ring */}
                                 <motion.span
                                     style={{ scale: pulseScale, opacity: pulseOpacity }}
                                     className="pointer-events-none absolute h-14 w-48 rounded-full border-2 border-[#9FE870]"
                                 />
                             </div>
 
-                            {/* Coalesced primary CTA button (proportional 48px pill) */}
                             <motion.div
                                 style={{
                                     scale: buttonScale,
@@ -250,19 +223,17 @@ export const ClosingCTA = () => {
 
                         <motion.div
                             style={{ opacity: secondaryOpacity, y: secondaryY }}
-                            className="flex flex-wrap items-center justify-center gap-4 text-xs text-zinc-300"
+                            className="flex flex-wrap items-center justify-center gap-3 text-xs text-zinc-300"
                         >
-                            <span>Free to start · No credit card</span>
+                            <span>Free to start</span>
                             <span className="text-white/25" aria-hidden="true">
-                                •
+                                ·
                             </span>
                             <Link
                                 to={user ? '/saved-jobs' : '/login'}
                                 className="group inline-flex items-center gap-1 font-semibold text-[#9FE870] hover:underline"
                             >
-                                <RollingText
-                                    text={user ? 'View saved jobs' : 'Already have an account? Sign in'}
-                                />
+                                <RollingText text={user ? 'Saved jobs' : 'Sign in'} />
                             </Link>
                         </motion.div>
                     </div>

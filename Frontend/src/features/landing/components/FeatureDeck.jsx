@@ -22,10 +22,6 @@ import {
 import Reveal from './Reveal';
 import { KINETIC_EASE, SectionIndex } from './KineticPrimitives';
 
-/* -------------------------------------------------------------------------- */
-/* Hoisted visual preview frames (replace any inner block with <img> later)   */
-/* -------------------------------------------------------------------------- */
-
 function FindJobsPreview() {
     const filters = ['Bengaluru', 'Remote', '0–2 yrs', 'Full-time', 'Internship'];
     const roles = [
@@ -86,7 +82,7 @@ function FindJobsPreview() {
 
 function MatchJDPreview() {
     const keywords = [
-        { name: 'React 19', match: true },
+        { name: 'React', match: true },
         { name: 'TypeScript', match: true },
         { name: 'Node.js', match: true },
         { name: 'Redis', match: false },
@@ -95,20 +91,25 @@ function MatchJDPreview() {
 
     return (
         <div className="flex h-full flex-col justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--color-rule)] bg-[var(--color-card)] p-3">
-                {keywords.map((item) => (
-                    <span
-                        key={item.name}
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                            item.match
-                                ? 'border border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                                : 'border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                        }`}
-                    >
-                        {item.match ? <Check size={10} /> : <AlertTriangle size={10} />}
-                        {item.name}
-                    </span>
-                ))}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-rule)] bg-[var(--color-card)] p-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                    {keywords.map((item) => (
+                        <span
+                            key={item.name}
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                                item.match
+                                    ? 'border border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                                    : 'border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                            }`}
+                        >
+                            {item.match ? <Check size={10} /> : <AlertTriangle size={10} />}
+                            {item.name}
+                        </span>
+                    ))}
+                </div>
+                <span className="rounded-full bg-[#9FE870] px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-[#163300]">
+                    ATS 88%
+                </span>
             </div>
 
             <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0D120C]">
@@ -128,8 +129,8 @@ function MatchJDPreview() {
                 </div>
                 <pre className="flex-1 overflow-hidden p-3 font-mono text-[10px] leading-relaxed text-zinc-300">
 {`\\section*{Experience}
-\\item Cut checkout latency 38\\% with Redis caching
-\\item Built GraphQL gateway serving 1.4M req/day`}
+\\item Built TypeScript checkout flows in React and Node.js
+\\item Added API pagination and query indexing for order logs`}
                 </pre>
             </div>
         </div>
@@ -193,7 +194,7 @@ function ResumeLabPreview() {
         <div className="flex h-full flex-col justify-between gap-2.5">
             <div className="flex items-center justify-between rounded-xl border border-[var(--color-rule)] bg-[var(--color-card)] px-3.5 py-2.5">
                 <span className="text-xs font-semibold text-[var(--color-ink-2)]">
-                    Standalone ATS Audit (No JD)
+                    Hybrid ATS &amp; Audit
                 </span>
                 <span className="rounded-full bg-[#9FE870] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[#163300]">
                     91 / 100
@@ -204,18 +205,24 @@ function ResumeLabPreview() {
                 <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
                     Before
                 </p>
-                <p className="mt-1 text-xs text-[var(--color-muted)] line-through">
-                    Worked on checkout page performance and fixed slow backend queries.
+                <p className="mt-1 text-xs text-[var(--color-ink-2)] line-through opacity-75">
+                    Worked on checkout page performance and fixed slow MongoDB queries in Node.js.
                 </p>
             </div>
 
             <div className="rounded-xl border border-[#9FE870]/60 bg-[#9FE870]/12 p-3">
-                <span className="inline-block rounded bg-[#9FE870] px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-[#163300]">
-                    XYZ BULLET ENHANCER
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-block rounded bg-[#9FE870] px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-[#163300]">
+                        L1–L4 VERIFIED
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+                        <Check size={9} strokeWidth={3} />
+                        0 Leaked Skills
+                    </span>
+                </div>
                 <p className="mt-1.5 text-xs leading-relaxed font-semibold text-[var(--color-ink)]">
-                    Cut checkout latency 38% (520ms to 320ms) for 2M users by indexing MongoDB
-                    queries and adding Redis caching.
+                    Optimized checkout page rendering and resolved slow MongoDB queries in Node.js
+                    without fabricating metrics or unowned skills.
                 </p>
             </div>
         </div>
@@ -258,9 +265,9 @@ function OutreachHubPreview() {
                 </div>
 
                 <p className="mt-2.5 rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper-3)] p-2.5 text-xs leading-relaxed text-[var(--color-ink-2)]">
-                    Hi Sarah, saw your team is hiring for Frontend Systems. I recently cut checkout
-                    latency 38% and built an accessible design system. Would love to share a quick
-                    note on how I&apos;d approach your payments UI.
+                    Hi Sarah, saw your team is hiring for Frontend Systems. I recently worked on
+                    checkout UI performance and accessible design components. Would love to share
+                    a quick note on how I&apos;d approach your payments UI.
                 </p>
 
                 <div className="mt-2.5 flex items-center justify-between text-[10px] text-[var(--color-muted)]">
@@ -311,18 +318,12 @@ function SavedJobsPreview() {
     );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Feature metadata array (declared after hoisted preview components)         */
-/* -------------------------------------------------------------------------- */
-
 const FEATURES = [
     {
         id: 'find-jobs',
         code: '01',
         name: 'Find Jobs',
         tagline: 'Search India cities, remote, and global roles in one feed.',
-        description:
-            'Filter openings by Indian cities, Remote, or international hubs alongside experience level and job type (Full-time, Internship, Part-time).',
         highlights: ['India city filters + Remote', 'Experience & job-type filters', 'Save directly to shortlist'],
         icon: Briefcase,
         Preview: FindJobsPreview,
@@ -332,9 +333,7 @@ const FEATURES = [
         code: '02',
         name: 'Match a JD',
         tagline: 'Score your resume against any JD and export an Overleaf .tex file.',
-        description:
-            'Inspect matched vs. missing keywords against the exact job description, then download a clean Overleaf-style .tex resume tailored to that role.',
-        highlights: ['JD match score & gap heatmap', 'Tailored Overleaf .tex download', 'ATS-safe single-column layout'],
+        highlights: ['Hybrid ATS score & skill gaps', 'Tailored Overleaf .tex download', 'Single-column ATS layout'],
         icon: FileText,
         Preview: MatchJDPreview,
     },
@@ -343,8 +342,6 @@ const FEATURES = [
         code: '03',
         name: 'Prep Mode',
         tagline: 'Practice JD-specific Q&As, get AI answer checks, and export a PDF.',
-        description:
-            'Review behavioral and technical questions with reference answers, submit your own response for AI grading, and download your Prep Roadmap PDF.',
         highlights: ['Behavioral & technical Q&As', 'AI feedback on your answers', 'Downloadable Prep Roadmap PDF'],
         icon: Target,
         Preview: PrepModePreview,
@@ -353,10 +350,8 @@ const FEATURES = [
         id: 'resume-lab',
         code: '04',
         name: 'Resume Lab',
-        tagline: 'Run a standalone ATS audit and upgrade bullets into XYZ format.',
-        description:
-            'Score your resume anytime without a job description, catch clarity issues, and rewrite weak lines into measurable XYZ impact bullets.',
-        highlights: ['Standalone ATS audit (no JD)', 'XYZ Bullet Enhancer', 'Clear action & metric prompts'],
+        tagline: 'Run an ATS audit and tailor bullets with zero hallucinated skills.',
+        highlights: ['L1–L4 faithfulness verification', 'Human-in-the-loop skill checks', 'Standalone ATS audit'],
         icon: FileSearch,
         Preview: ResumeLabPreview,
     },
@@ -365,9 +360,7 @@ const FEATURES = [
         code: '05',
         name: 'Outreach Hub',
         tagline: 'Draft JD-specific emails, referral DMs, cover letters & app Q&As.',
-        description:
-            'Generate tailored cold emails, LinkedIn referral notes, custom cover letters, and application answers like "Why do you want to join this company?"',
-        highlights: ['Cold emails & LinkedIn DMs', 'JD-specific cover letters', 'In-app Q&A answers'],
+        highlights: ['Cold emails & LinkedIn DMs', 'JD-specific cover letters', 'Application Q&A drafts'],
         icon: Send,
         Preview: OutreachHubPreview,
     },
@@ -376,9 +369,7 @@ const FEATURES = [
         code: '06',
         name: 'Saved Jobs',
         tagline: 'Keep shortlisted roles ready for matching, prep, and applying.',
-        description:
-            'Bookmark roles from Find Jobs so you can come back later to apply, run a Match a JD scan, or launch straight into Prep Mode.',
-        highlights: ['Apply-later job shortlist', 'One-click Match a JD', 'Jump straight into Prep Mode'],
+        highlights: ['Apply-later shortlist', 'One-click Match a JD', 'Jump straight into Prep Mode'],
         icon: Bookmark,
         Preview: SavedJobsPreview,
     },
@@ -527,35 +518,27 @@ function DeckCard({ feature, depth, direction, isPeeling, onRollNext }) {
                     <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#9FE870] text-[#163300]">
                         <Icon size={18} strokeWidth={2.25} />
                     </span>
-                    <div>
-                        <span className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">
-                            Module {feature.code} / 06
-                        </span>
-                        <h3 className="font-[family-name:var(--font-display)] text-xl font-extrabold leading-tight tracking-tight text-[var(--color-ink)] sm:text-2xl">
-                            {feature.name}
-                        </h3>
-                    </div>
+                    <h3 className="font-[family-name:var(--font-display)] text-xl font-extrabold leading-tight tracking-tight text-[var(--color-ink)] sm:text-2xl">
+                        {feature.name}
+                    </h3>
                 </div>
 
-                <span className="shrink-0 rounded-full border border-dashed border-[var(--color-rule)] bg-[var(--color-paper-3)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--color-ink-2)] transition-colors group-hover:border-[#9FE870] group-hover:text-[var(--color-ink)]">
-                    Click card &rarr;
+                <span className="font-mono text-xs font-bold text-[var(--color-muted)] tabular-nums">
+                    {feature.code} / 06
                 </span>
             </div>
 
-            {/* Split copy + screenshot-ready preview frame */}
+            {/* Split copy + preview frame */}
             <div className="relative z-10 mt-5 grid flex-1 grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
-                <div className="flex flex-col justify-center space-y-3.5 lg:col-span-5">
+                <div className="flex flex-col justify-center space-y-4 lg:col-span-5">
                     <p className="font-[family-name:var(--font-display)] text-base font-bold leading-snug text-[var(--color-ink)] sm:text-lg">
                         {feature.tagline}
                     </p>
-                    <p className="text-xs leading-relaxed text-[var(--color-ink-2)] sm:text-sm">
-                        {feature.description}
-                    </p>
-                    <ul className="space-y-1.5 pt-1">
+                    <ul className="space-y-2">
                         {feature.highlights.map((point) => (
                             <li
                                 key={point}
-                                className="flex items-center gap-2 text-xs font-medium text-[var(--color-ink)]"
+                                className="flex items-center gap-2 text-xs font-medium text-[var(--color-ink-2)] sm:text-sm"
                             >
                                 <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#9FE870] text-[#163300]">
                                     <Check size={10} strokeWidth={3} />
@@ -566,18 +549,14 @@ function DeckCard({ feature, depth, direction, isPeeling, onRollNext }) {
                     </ul>
                 </div>
 
-                {/* Screenshot-ready frame: swap <Preview /> with an <img> capture anytime */}
                 <div className="min-h-[215px] rounded-2xl border border-dashed border-[var(--color-rule)] bg-[var(--color-paper-3)] p-3.5 lg:col-span-7">
                     <Preview />
                 </div>
             </div>
 
-            {/* Subtle footer cue */}
-            <div className="relative z-10 mt-4 flex items-center justify-between border-t border-[var(--color-rule)] pt-3 text-[11px] text-[var(--color-muted)]">
-                <span className="font-mono">Click or swipe card to roll stack</span>
-                <span className="font-mono font-bold text-[var(--color-ink-2)] tabular-nums">
-                    {feature.code} / 06
-                </span>
+            {/* Minimal footer cue */}
+            <div className="relative z-10 mt-4 flex items-center justify-end pt-2 text-[11px] text-[var(--color-muted)]">
+                <span className="font-mono">Click or swipe &rarr;</span>
             </div>
         </motion.article>
     );
@@ -640,12 +619,12 @@ export function FeatureDeck() {
                     <SectionIndex
                         number="01"
                         label="Workspace Modules"
-                        title="Six focused tools. One rolling stack."
+                        title="Six tools. One workspace."
                     />
                 </Reveal>
 
                 <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-10">
-                    {/* Left editorial index */}
+                    {/* Left compact index */}
                     <div className="lg:col-span-4">
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
                             {FEATURES.map((item, idx) => {
@@ -673,13 +652,8 @@ export function FeatureDeck() {
                                             >
                                                 <Icon size={15} />
                                             </span>
-                                            <span className="min-w-0">
-                                                <span className="block truncate font-[family-name:var(--font-display)] text-sm font-extrabold text-[var(--color-ink)]">
-                                                    {item.name}
-                                                </span>
-                                                <span className="hidden truncate text-xs text-[var(--color-muted)] lg:block">
-                                                    {item.tagline}
-                                                </span>
+                                            <span className="truncate font-[family-name:var(--font-display)] text-sm font-extrabold text-[var(--color-ink)]">
+                                                {item.name}
                                             </span>
                                         </span>
 
@@ -700,7 +674,7 @@ export function FeatureDeck() {
 
                     {/* Right click-to-roll card deck */}
                     <div className="min-w-0 pb-14 lg:col-span-8">
-                        <div className="relative h-[620px] w-full sm:h-[520px] lg:h-[450px]">
+                        <div className="relative h-[560px] w-full sm:h-[470px] lg:h-[410px]">
                             <AnimatePresence
                                 initial={false}
                                 custom={{

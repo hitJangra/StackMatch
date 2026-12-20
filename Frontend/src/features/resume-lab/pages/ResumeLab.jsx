@@ -14,7 +14,7 @@ import {
     RefreshCw,
     X,
     FileCheck,
-    Sparkles
+    FileText
 } from "lucide-react"
 import { useToast } from "../../../components/Toast"
 import { api } from "../../../lib/axios"
@@ -57,7 +57,7 @@ export const ResumeLab = () => {
     const [enhanceVerification, setEnhanceVerification] = useState(null)
     const [copiedIndex, setCopiedIndex] = useState(null)
 
-    const runTailor = async ({ skillsOverride, metricsOverride } = {}) => {
+    const runTailor = async ({ skillsOverride, metricsOverride, modeOverride } = {}) => {
         if (!tailorFile) {
             addToast("Upload a resume PDF first.", "warning")
             return
@@ -67,15 +67,23 @@ export const ResumeLab = () => {
             return
         }
 
-        const skillsToSend = skillsOverride ?? confirmedSkills
-        const metricsToSend = metricsOverride ?? confirmedMetrics
+        const activeMode = modeOverride ?? tailorMode
+        const isC3 = activeMode === "C3"
+        const skillsToSend = isC3 ? (skillsOverride ?? confirmedSkills) : []
+        const metricsToSend = isC3 ? (metricsOverride ?? confirmedMetrics) : {}
+
+        if (!isC3) {
+            setConfirmedSkills([])
+            setConfirmedMetrics({})
+        }
 
         setTailorLoading(true)
         try {
             const formData = new FormData()
             formData.append("resume", tailorFile)
             formData.append("jobDescription", tailorJd.trim())
-            formData.append("mode", tailorMode)
+            formData.append("mode", activeMode)
+
             if (skillsToSend.length > 0) {
                 formData.append("confirmedSkills", JSON.stringify(skillsToSend))
             }
@@ -91,7 +99,7 @@ export const ResumeLab = () => {
             })
 
             setTailorResult(res.data)
-            addToast(`Tailoring complete (${res.data.mode} · ${res.data.verification?.anyViolationRate ?? 0}% violations).`, "success")
+            addToast(`Done (${res.data.mode} · ${res.data.verification?.anyViolationRate ?? 0}% violations).`, "success")
         } catch (err) {
             addToast(err?.response?.data?.message || "Failed to tailor resume.", "error")
         } finally {
@@ -191,7 +199,7 @@ export const ResumeLab = () => {
             if (Array.isArray(res.data?.rewrites)) {
                 setRewrites(res.data.rewrites)
                 setEnhanceVerification(res.data.verification || null)
-                addToast("3 interview-safe rewrites generated.", "success")
+                addToast("Rewrites generated.", "success")
             }
         } catch (err) {
             addToast(err?.response?.data?.message || "Failed to enhance bullet point.", "error")
@@ -207,6 +215,8 @@ export const ResumeLab = () => {
         setTimeout(() => setter(null), 2000)
     }
 
+    const isC3Result = tailorResult?.mode === "C3"
+
     return (
         <div className="space-y-10 max-w-7xl mx-auto animate-in fade-in duration-300 pb-12">
             <div className="wise-page-header">
@@ -216,17 +226,17 @@ export const ResumeLab = () => {
                 </h1>
             </div>
 
-            {/* Section 1: StackMatch C3 Faithfulness-Gated Tailor */}
+            {/* Section 1: Resume Tailor */}
             <section className="space-y-6" aria-labelledby="tailor-heading">
                 <div className="flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-zinc-800">
                     <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[#163300] dark:text-[#9FE870]" />
+                        <FileText className="w-4 h-4 text-[#163300] dark:text-[#9FE870]" />
                         <h2 id="tailor-heading" className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-                            Interview-Safe Resume Tailor (StackMatch C3)
+                            Resume Tailor
                         </h2>
                     </div>
-                    <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
-                        L1–L4 Deterministic Gate · Hybrid ATS Eq. (1)
+                    <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                        L1–L4 Verification
                     </span>
                 </div>
 
@@ -273,7 +283,7 @@ export const ResumeLab = () => {
                                 <div className="space-y-1">
                                     <UploadCloud className="w-6 h-6 mx-auto text-[#163300] dark:text-[#9FE870]" />
                                     <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                                        Upload Resume PDF (MuPDF Parser)
+                                        Upload Resume PDF
                                     </p>
                                 </div>
                             )}
@@ -287,24 +297,24 @@ export const ResumeLab = () => {
                                 rows={5}
                                 value={tailorJd}
                                 onChange={(e) => setTailorJd(e.target.value)}
-                                placeholder="Paste the target job description here..."
+                                placeholder="Paste the job description here..."
                                 className="w-full text-xs p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#9FE870] resize-none leading-relaxed"
                             />
                         </div>
 
                         <div className="space-y-1">
                             <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                                Verification Regime
+                                Mode
                             </label>
                             <select
                                 value={tailorMode}
                                 onChange={(e) => setTailorMode(e.target.value)}
                                 className="w-full text-xs px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 focus:outline-none cursor-pointer"
                             >
-                                <option value="C3">C3 — StackMatch Hard-Gated (0% Hallucinations, Recommended)</option>
-                                <option value="C2">C2 — Evidence-Grounded Prompting Only</option>
-                                <option value="C0">C0 — Naive ATS Prompting (Baseline)</option>
-                                <option value="C1">C1 — Impact / XYZ Prompting (Baseline)</option>
+                                <option value="C3">C3 — StackMatch (Hard-Gated)</option>
+                                <option value="C2">C2 — Evidence-Grounded</option>
+                                <option value="C1">C1 — Impact / XYZ</option>
+                                <option value="C0">C0 — Naive ATS</option>
                             </select>
                         </div>
 
@@ -317,12 +327,12 @@ export const ResumeLab = () => {
                             {tailorLoading ? (
                                 <>
                                     <Loader2 className="w-4 h-4 animate-spin" />
-                                    <span>Verifying & tailoring...</span>
+                                    <span>Tailoring...</span>
                                 </>
                             ) : (
                                 <>
                                     <ShieldCheck className="w-4 h-4" />
-                                    <span>Run StackMatch Tailor</span>
+                                    <span>Tailor Resume</span>
                                 </>
                             )}
                         </button>
@@ -333,14 +343,14 @@ export const ResumeLab = () => {
                             <div className="min-h-[340px] p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-col items-center justify-center text-center space-y-3">
                                 <Loader2 className="w-8 h-8 text-[#163300] dark:text-[#9FE870] animate-spin" />
                                 <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                    Running L1–L4 verifier and hybrid ATS scorer...
+                                    Running L1–L4 checks and ATS scoring...
                                 </p>
                             </div>
                         ) : tailorResult ? (
                             <div className="space-y-4 animate-in fade-in duration-200">
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-                                        <span className="text-[10px] font-mono uppercase text-zinc-400 block">Hybrid ATS</span>
+                                        <span className="text-[10px] font-mono uppercase text-zinc-400 block">ATS Score</span>
                                         <span className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
                                             {tailorResult.ats?.after}
                                         </span>
@@ -360,9 +370,15 @@ export const ResumeLab = () => {
                                         }`}>
                                             {tailorResult.verification?.anyViolationRate}%
                                         </span>
-                                        <span className="block text-[10px] text-zinc-400">
-                                            Repaired: {tailorResult.diagnostics?.repairedBullets ?? 0} · Fallback: {tailorResult.diagnostics?.fallbacks ?? 0}
-                                        </span>
+                                        {isC3Result ? (
+                                            <span className="block text-[10px] text-zinc-400">
+                                                Repaired: {tailorResult.diagnostics?.repairedBullets ?? 0} · Fallback: {tailorResult.diagnostics?.fallbacks ?? 0}
+                                            </span>
+                                        ) : (
+                                            <span className="block text-[10px] text-zinc-400">
+                                                Mode: {tailorResult.mode}
+                                            </span>
+                                        )}
                                     </div>
 
                                     <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
@@ -381,29 +397,30 @@ export const ResumeLab = () => {
                                             {tailorResult.semanticPreservation}
                                         </span>
                                         <span className="block text-[10px] text-zinc-400">
-                                            {tailorResult.ats?.embeddingSource}
+                                            Cosine similarity
                                         </span>
                                     </div>
                                 </div>
 
-                                {/* Human-in-the-Loop Confirmation Panel */}
-                                {((tailorResult.humanInTheLoop?.missingSkills?.length > 0) ||
-                                    (tailorResult.humanInTheLoop?.unquantifiedBullets?.length > 0) ||
-                                    confirmedSkills.length > 0) && (
+                                {/* Human-in-the-Loop Confirmation Panel — strictly C3 only */}
+                                {isC3Result &&
+                                    ((tailorResult.humanInTheLoop?.missingSkills?.length > 0) ||
+                                        (tailorResult.humanInTheLoop?.unquantifiedBullets?.length > 0) ||
+                                        confirmedSkills.length > 0) && (
                                     <div className="p-4 rounded-2xl border border-[#9FE870]/40 bg-[#9FE870]/10 space-y-4">
                                         <div>
                                             <h3 className="text-xs font-bold text-[#163300] dark:text-[#9FE870]">
-                                                Boost ATS Honestly — Human-in-the-Loop Confirmation
+                                                Confirm Skills & Metrics
                                             </h3>
                                             <p className="text-[11px] text-zinc-600 dark:text-zinc-300 mt-0.5">
-                                                StackMatch never fabricates skills or numbers. Confirm any missing JD skills you genuinely know or add real metrics below, then re-tailor.
+                                                Select missing JD skills you have or add real numbers, then re-tailor.
                                             </p>
                                         </div>
 
                                         {(tailorResult.humanInTheLoop?.missingSkills?.length > 0 || confirmedSkills.length > 0) && (
                                             <div className="space-y-1.5">
                                                 <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 block">
-                                                    Missing JD Skills (click skills you actually have):
+                                                    Missing JD skills
                                                 </span>
                                                 <div className="flex flex-wrap gap-1.5">
                                                     {Array.from(new Set([
@@ -433,7 +450,7 @@ export const ResumeLab = () => {
                                         {tailorResult.humanInTheLoop?.unquantifiedBullets?.length > 0 && (
                                             <div className="space-y-2">
                                                 <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 block">
-                                                    Add real numbers to unquantified bullets (optional):
+                                                    Add metrics to bullets (optional)
                                                 </span>
                                                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                                                     {tailorResult.humanInTheLoop.unquantifiedBullets.slice(0, 5).map(({ index, bullet }) => (
@@ -450,7 +467,7 @@ export const ResumeLab = () => {
                                                                         [index]: e.target.value
                                                                     }))
                                                                 }
-                                                                placeholder="e.g. reduced load time by 30%, served 5,000 users"
+                                                                placeholder="e.g. cut latency by 30%, served 5k users"
                                                                 className="w-full text-[11px] px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-[#9FE870]"
                                                             />
                                                         </div>
@@ -461,7 +478,7 @@ export const ResumeLab = () => {
 
                                         <button
                                             type="button"
-                                            onClick={() => runTailor()}
+                                            onClick={() => runTailor({ modeOverride: "C3" })}
                                             disabled={tailorLoading}
                                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#163300] text-[#9FE870] dark:bg-[#9FE870] dark:text-[#163300] text-xs font-bold cursor-pointer disabled:opacity-50"
                                         >
@@ -480,23 +497,23 @@ export const ResumeLab = () => {
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-[10px] font-mono text-zinc-400">
-                                                        Bullet #{item.index + 1}
+                                                        #{item.index + 1}
                                                     </span>
                                                     {item.fallbackUsed ? (
                                                         <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                                                            Original Fallback
+                                                            Fallback
                                                         </span>
                                                     ) : item.repaired ? (
                                                         <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">
-                                                            Auto-Repaired
+                                                            Repaired
                                                         </span>
                                                     ) : item.verification?.passed ? (
                                                         <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-                                                            L1–L4 Passed
+                                                            Verified
                                                         </span>
                                                     ) : (
                                                         <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">
-                                                            Hallucination Flagged
+                                                            Flagged
                                                         </span>
                                                     )}
                                                 </div>
@@ -531,7 +548,7 @@ export const ResumeLab = () => {
                                     <ShieldCheck className="w-6 h-6 text-[#163300] dark:text-[#9FE870]" />
                                 </div>
                                 <p className="text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                                    Upload a resume PDF and paste a JD to run StackMatch C3 tailoring
+                                    Upload a resume PDF and paste a JD to tailor
                                 </p>
                             </div>
                         )}
@@ -545,7 +562,7 @@ export const ResumeLab = () => {
                     <div className="flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-[#163300] dark:text-[#9FE870]" />
                         <h2 id="audit-heading" className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-                            Resume audit
+                            Resume Audit
                         </h2>
                     </div>
                 </div>
@@ -584,7 +601,7 @@ export const ResumeLab = () => {
                                                 {auditFile.name}
                                             </p>
                                             <p className="text-xs text-zinc-500 font-mono">
-                                                {(auditFile.size / (1024 * 1024)).toFixed(2)} MB · PDF Document
+                                                {(auditFile.size / (1024 * 1024)).toFixed(2)} MB · PDF
                                             </p>
                                         </div>
                                         <button
@@ -630,7 +647,7 @@ export const ResumeLab = () => {
                             ) : (
                                 <>
                                     <FileCheck className="w-4 h-4" />
-                                    <span>Run resume audit</span>
+                                    <span>Run Resume Audit</span>
                                 </>
                             )}
                         </button>
@@ -649,7 +666,7 @@ export const ResumeLab = () => {
                                 <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-800">
                                     <div>
                                         <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold block">
-                                            ATS score
+                                            ATS Score
                                         </span>
                                         <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
                                             {auditResult.overallScore >= 85
@@ -767,13 +784,13 @@ export const ResumeLab = () => {
                 </div>
             </section>
 
-            {/* Section 3: C3-Verified Bullet Enhancer */}
+            {/* Section 3: Bullet Enhancer */}
             <section className="space-y-6 pt-4 border-t border-zinc-200 dark:border-zinc-800" aria-labelledby="enhancer-heading">
                 <div className="flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-zinc-800">
                     <div className="flex items-center gap-2">
                         <PenLine className="w-4 h-4 text-[#163300] dark:text-[#9FE870]" />
                         <h2 id="enhancer-heading" className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-                            Bullet enhancer (C3 Verified)
+                            Bullet Enhancer
                         </h2>
                     </div>
                     {enhanceVerification && (
@@ -814,7 +831,7 @@ export const ResumeLab = () => {
 
                         <div className="space-y-1">
                             <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                                Your real metric (optional — never invented)
+                                Real metric (optional)
                             </label>
                             <input
                                 type="text"
@@ -833,12 +850,12 @@ export const ResumeLab = () => {
                             {enhanceLoading ? (
                                 <>
                                     <Loader2 className="w-4 h-4 animate-spin" />
-                                    <span>Verifying rewrites...</span>
+                                    <span>Enhancing...</span>
                                 </>
                             ) : (
                                 <>
                                     <Zap className="w-4 h-4" />
-                                    <span>Enhance Bullet (Interview-Safe)</span>
+                                    <span>Enhance Bullet</span>
                                 </>
                             )}
                         </button>
@@ -849,7 +866,7 @@ export const ResumeLab = () => {
                             <div className="min-h-[260px] p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs flex flex-col items-center justify-center text-center space-y-3">
                                 <Loader2 className="w-8 h-8 text-[#163300] dark:text-[#9FE870] animate-spin" />
                                 <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                    Rewriting and checking L1–L4 rules...
+                                    Rewriting and verifying...
                                 </p>
                             </div>
                         ) : rewrites.length > 0 ? (
@@ -893,7 +910,7 @@ export const ResumeLab = () => {
                                     <PenLine className="w-6 h-6 text-[#163300] dark:text-[#9FE870]" />
                                 </div>
                                 <p className="text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                                    Paste a bullet to generate interview-safe rewrites
+                                    Paste a bullet to generate rewrites
                                 </p>
                             </div>
                         )}

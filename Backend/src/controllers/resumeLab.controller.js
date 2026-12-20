@@ -14,8 +14,15 @@ const {
     computeSemanticPreservation
 } = require("../services/ats.service")
 
+const VALID_MODES = new Set(["C0", "C1", "C2", "C3"])
+
 const sanitizeStr = (val) => (typeof val === "string" ? val.trim() : "")
 const isInvalidType = (val) => val !== undefined && val !== null && typeof val !== "string"
+
+function normalizeMode(mode) {
+    const upper = String(mode || "C3").trim().toUpperCase()
+    return VALID_MODES.has(upper) ? upper : "C3"
+}
 
 function parseJsonField(val, fallback) {
     if (val === undefined || val === null || val === "") return fallback
@@ -98,7 +105,7 @@ async function enhanceBulletController(req, res, next) {
             resumeText: cleanResume,
             missingSkills,
             confirmedMetric: sanitizeStr(confirmedMetric),
-            mode: mode || "C3",
+            mode: normalizeMode(mode),
             ...providerConfig
         })
 
@@ -115,7 +122,9 @@ async function enhanceBulletController(req, res, next) {
 async function tailorResumeController(req, res, next) {
     try {
         const body = req.body && typeof req.body === "object" ? req.body : {}
-        const { jobDescription, mode = "C3" } = body
+        const { jobDescription } = body
+        const mode = normalizeMode(body.mode)
+        const isC3 = mode === "C3"
 
         if (!jobDescription || typeof jobDescription !== "string" || jobDescription.trim().length < 30) {
             return res.status(400).json({
@@ -141,12 +150,13 @@ async function tailorResumeController(req, res, next) {
             })
         }
 
-        const rawConfirmedSkills = parseJsonField(body.confirmedSkills, [])
+        // Human-in-the-loop inputs apply strictly to C3 mode
+        const rawConfirmedSkills = isC3 ? parseJsonField(body.confirmedSkills, []) : []
         const confirmedSkills = Array.isArray(rawConfirmedSkills)
             ? Array.from(new Set(rawConfirmedSkills.map((s) => sanitizeStr(s).toLowerCase()).filter(Boolean)))
             : []
 
-        const rawConfirmedMetrics = parseJsonField(body.confirmedMetrics, {})
+        const rawConfirmedMetrics = isC3 ? parseJsonField(body.confirmedMetrics, {}) : {}
         const confirmedMetrics = {}
         if (Array.isArray(rawConfirmedMetrics)) {
             for (const entry of rawConfirmedMetrics) {
@@ -191,7 +201,7 @@ async function tailorResumeController(req, res, next) {
         for (const item of tailorResult.bullets) {
             rewrittenResumeText = rewrittenResumeText.replace(item.original, item.rewritten)
         }
-        if (confirmedSkills.length > 0) {
+        if (isC3 && confirmedSkills.length > 0) {
             rewrittenResumeText += `\nAdditional Verified Skills: ${confirmedSkills.join(", ")}`
         }
 
@@ -229,12 +239,14 @@ async function tailorResumeController(req, res, next) {
             verification: tailorResult.summary,
             diagnostics: tailorResult.diagnostics,
             bullets: tailorResult.bullets,
-            humanInTheLoop: {
-                missingSkills: effectiveMissingSkills,
-                confirmedSkills,
-                unquantifiedBullets: findUnquantifiedBullets(bullets),
-                confirmedMetrics
-            }
+            humanInTheLoop: tailorResult.mode === "C3"
+                ? {
+                    missingSkills: effectiveMissingSkills,
+                    confirmedSkills,
+                    unquantifiedBullets: findUnquantifiedBullets(bullets),
+                    confirmedMetrics
+                }
+                : null
         })
     } catch (err) {
         next(err)

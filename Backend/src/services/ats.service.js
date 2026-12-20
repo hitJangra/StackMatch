@@ -123,12 +123,20 @@ async function getDenseEmbeddings(texts, { aiProvider = "default", customApiKey,
 
         if (geminiKey) {
             const client = new GoogleGenAI({ apiKey: geminiKey })
-            const response = await client.models.embedContent({
-                model: "text-embedding-004",
-                contents: truncated
-            })
-            if (Array.isArray(response?.embeddings) && response.embeddings.length === truncated.length) {
-                return response.embeddings.map((e) => e.values)
+            const embedModels = ["gemini-embedding-001", "text-embedding-004"]
+
+            for (const model of embedModels) {
+                try {
+                    const response = await client.models.embedContent({
+                        model,
+                        contents: truncated
+                    })
+                    if (Array.isArray(response?.embeddings) && response.embeddings.length === truncated.length) {
+                        return response.embeddings.map((e) => e.values)
+                    }
+                } catch {
+                    continue
+                }
             }
         }
     } catch {
@@ -138,7 +146,7 @@ async function getDenseEmbeddings(texts, { aiProvider = "default", customApiKey,
     return null
 }
 
-// Paper Eq. (1): ATS(R, J) = 100 * (0.45 * SkillCov + 0.25 * TFIDF_cos + 0.30 * SemSim)
+// Hybrid ATS: ATS(R, J) = 100 * (0.45 * SkillCov + 0.25 * TFIDF_cos + 0.30 * SemSim)
 async function computeHybridATS({ resumeText, jobDescription, explicitJdSkills = [], providerOptions = {} }) {
     const { jdSkills, matchedSkills, missingSkills } = partitionJdSkills(resumeText, jobDescription, explicitJdSkills)
     const skillCov = jdSkills.length > 0 ? matchedSkills.length / jdSkills.length : 0

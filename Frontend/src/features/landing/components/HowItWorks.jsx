@@ -28,10 +28,6 @@ import {
     SectionIndex,
 } from './KineticPrimitives';
 
-/* -------------------------------------------------------------------------- */
-/* Hoisted interactive step playgrounds                                       */
-/* -------------------------------------------------------------------------- */
-
 const STEP_ONE_MODES = [
     {
         id: 'bengaluru',
@@ -135,14 +131,14 @@ const STEP_TWO_SKILLS = [
 ];
 
 function StepTwoPlayground() {
-    const [enhanced, setEnhanced] = useState(false);
+    const [verified, setVerified] = useState(false);
     const [addedSkills, setAddedSkills] = useState([]);
 
     const skillBoost = STEP_TWO_SKILLS.reduce(
         (sum, item) => (addedSkills.includes(item.name) ? sum + item.boost : sum),
         0
     );
-    const score = 79 + (enhanced ? 5 : 0) + skillBoost;
+    const score = 79 + skillBoost;
 
     function toggleSkill(name) {
         setAddedSkills((prev) =>
@@ -176,46 +172,46 @@ function StepTwoPlayground() {
                 </div>
 
                 <span className="shrink-0 rounded-full bg-[#9FE870] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[#163300] tabular-nums">
-                    {score}%
+                    ATS {score}%
                 </span>
             </div>
 
             <div className="rounded-xl border border-[var(--color-rule)] bg-[var(--color-card)] p-3">
                 <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--color-muted)]">
-                        {enhanced ? 'XYZ Enhanced' : 'Original Bullet'}
+                        {verified ? 'C3 Verified · 0% Leakage' : 'Original Bullet'}
                     </span>
                     <button
                         type="button"
-                        onClick={() => setEnhanced((prev) => !prev)}
+                        onClick={() => setVerified((prev) => !prev)}
                         className="group inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-3)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-ink)] transition-colors hover:border-[#9FE870] hover:bg-[#9FE870] hover:text-[#163300]"
                     >
                         <RefreshCw
                             size={10}
                             className={`transition-transform duration-300 ${
-                                enhanced ? 'rotate-180' : ''
+                                verified ? 'rotate-180' : ''
                             }`}
                         />
-                        <RollingText text={enhanced ? 'Show raw' : 'XYZ rewrite'} />
+                        <RollingText text={verified ? 'Show raw' : 'C3 verify'} />
                     </button>
                 </div>
 
                 <AnimatePresence mode="wait">
                     <motion.p
-                        key={enhanced ? 'after' : 'before'}
+                        key={verified ? 'after' : 'before'}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.2, ease: KINETIC_EASE }}
                         className={`mt-2 text-xs leading-relaxed ${
-                            enhanced
+                            verified
                                 ? 'font-semibold text-[var(--color-ink)]'
                                 : 'text-[var(--color-muted)]'
                         }`}
                     >
-                        {enhanced
-                            ? 'Cut checkout API latency 38% (520ms to 320ms) for 2M users by adding Redis caching and indexing queries.'
-                            : 'Worked on backend APIs and helped make the checkout page load faster for users.'}
+                        {verified
+                            ? 'Optimized Node.js checkout APIs and resolved slow MongoDB queries to speed up page loads.'
+                            : 'Worked on Node.js checkout APIs and fixed slow MongoDB queries for users.'}
                     </motion.p>
                 </AnimatePresence>
 
@@ -236,7 +232,7 @@ const STEP_THREE_TABS = [
         id: 'dm',
         label: 'Referral DM',
         header: 'Outreach Hub · LinkedIn DM',
-        text: 'Hi Priya, saw your team is hiring for Frontend Systems. I matched 91% on the JD after shipping a shared React library. Open to a quick chat?',
+        text: 'Hi Priya, saw your team is hiring for Frontend Systems. My React and TypeScript work lines up closely with the role—open to a quick chat?',
         footerIcon: Send,
         footerText: 'Cold email, cover letter & Q&As included',
     },
@@ -244,7 +240,7 @@ const STEP_THREE_TABS = [
         id: 'qa',
         label: 'App Q&A',
         header: 'Outreach Hub · Why this company?',
-        text: 'Razorpay’s checkout latency goals directly overlap with my Redis caching work that cut p95 times by 38% across high-volume payments.',
+        text: 'Razorpay’s checkout performance focus aligns directly with my Node.js API and MongoDB query optimization work.',
         footerIcon: FileText,
         footerText: 'Tailored to resume + JD context',
     },
@@ -252,7 +248,7 @@ const STEP_THREE_TABS = [
         id: 'prep',
         label: 'Prep PDF',
         header: 'Prep Mode · AI Answer Check',
-        text: 'Behavioral & technical Q&As generated for this role. Submit your practice answer for AI scoring and download the full Prep Roadmap PDF.',
+        text: 'Role-specific behavioral and technical Q&As with AI feedback and a downloadable Prep Roadmap PDF.',
         footerIcon: FileDown,
         footerText: 'Prep Roadmap PDF ready',
     },
@@ -408,25 +404,21 @@ function StepCard({ step, index, isActive, onActivate }) {
     );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Step definitions (declared AFTER hoisted playgrounds)                      */
-/* -------------------------------------------------------------------------- */
-
 const STEPS = [
     {
         id: 'pick-role',
         tag: 'Find · Save',
         icon: Upload,
         title: 'Add your resume & pick a role',
-        body: 'Upload your resume, paste any JD, or pick a role from Find Jobs (India cities, Remote, global) and Saved Jobs.',
+        body: 'Upload a PDF, paste a JD, or pull directly from Find Jobs and Saved Jobs.',
         Playground: StepOnePlayground,
     },
     {
         id: 'match-enhance',
-        tag: 'Audit · .tex',
+        tag: 'Verify · .tex',
         icon: FileText,
-        title: 'Audit, enhance & export .tex',
-        body: 'Run Match a JD or a standalone Resume Lab audit, upgrade bullets into XYZ format, and download an Overleaf .tex resume.',
+        title: 'Match, verify & export .tex',
+        body: 'Score with Hybrid ATS, run L1–L4 verified tailoring, and export Overleaf .tex.',
         Playground: StepTwoPlayground,
     },
     {
@@ -434,7 +426,7 @@ const STEPS = [
         tag: 'Outreach · PDF',
         icon: Target,
         title: 'Draft outreach & prep answers',
-        body: 'Generate tailored cold emails, LinkedIn DMs, cover letters, and app Q&As—then check answers in Prep Mode and save your Roadmap PDF.',
+        body: 'Generate tailored emails, referral DMs, and a downloadable Prep Roadmap PDF.',
         Playground: StepThreePlayground,
     },
 ];
@@ -466,7 +458,7 @@ export const HowItWorks = () => {
                     <SectionIndex
                         number="02"
                         label="How It Works"
-                        title="Three hands-on steps from resume to interview."
+                        title="Three steps from resume to interview."
                     />
                 </Reveal>
 

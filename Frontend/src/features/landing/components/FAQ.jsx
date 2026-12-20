@@ -11,37 +11,37 @@ const FAQ_ITEMS = [
         id: 'match-vs-lab',
         category: 'Resume & JD',
         q: 'What is the difference between Match a JD and Resume Lab?',
-        a: 'Match a JD evaluates your resume directly against a specific job description—scoring your fit, listing missing role keywords, and generating a tailored Overleaf .tex resume for that opening. Resume Lab works without any job description: it runs a standalone ATS audit on formatting and clarity, and includes the XYZ Bullet Enhancer to turn vague experience lines into measurable outcomes.',
+        a: 'Match a JD scores your resume against a job description with our Hybrid ATS formula and exports a tailored Overleaf .tex file. Resume Lab runs deterministic L1–L4 faithfulness verification (blocking fake metrics, inflated verbs, and leaked skills), lets you confirm missing skills before re-tailoring, and provides standalone ATS audits.',
     },
     {
         id: 'exports',
         category: 'Exports',
         q: 'What files can I download from StackMatch?',
-        a: 'You can export two practical files. From Match a JD, download a single-column, Overleaf-style .tex resume already tailored to the target role so you can compile or edit it cleanly in Overleaf. From Prep Mode, download a structured Prep Roadmap PDF containing your role-specific technical and behavioral questions, reference answers, and key areas to review.',
+        a: 'You can export a single-column, Overleaf-ready .tex resume from Match a JD and a structured Prep Roadmap PDF with tailored interview Q&As and study areas from Prep Mode.',
     },
     {
         id: 'prep-mode',
         category: 'Prep & Outreach',
         q: 'How does Prep Mode check my interview answers?',
-        a: 'Attach your resume and a job description—or launch Prep Mode directly from a Saved Job—to generate behavioral and technical questions tailored to that role, complete with sample answers. You can type your own response to any question and run an AI check to see what landed well, what is missing, and how to tighten your structure before the real interview.',
+        a: 'It generates behavioral and technical questions from your resume and target JD, grades your practice responses, and highlights specific gaps before your interview.',
     },
     {
         id: 'outreach-hub',
         category: 'Prep & Outreach',
         q: 'What can Outreach Hub draft for an application?',
-        a: 'Using both your resume and the job description, Outreach Hub drafts four application pieces you normally write from scratch: cold emails to hiring managers, concise LinkedIn referral DMs, job-specific cover letters, and in-app Q&A responses like "Why do you want to join this company?" Every draft stays editable so you can keep your own voice.',
+        a: 'Using your resume and JD, it drafts cold emails, concise LinkedIn referral DMs, cover letters, and application Q&A answers that you can edit before sending.',
     },
     {
         id: 'find-saved-jobs',
         category: 'Resume & JD',
         q: 'Which locations and filters does Find Jobs support?',
-        a: 'Find Jobs lets you search across major Indian cities, Remote roles, and international locations, alongside filters for experience level and job type (Full-time, Internship, Part-time, and more). Any opening you want to revisit can be bookmarked into Saved Jobs so you can apply later, run a Match a JD scan, or open it straight in Prep Mode.',
+        a: 'Filter across Indian cities, Remote roles, and global locations by experience level and job type. Bookmark any role to Saved Jobs to run a match or launch Prep Mode later.',
     },
     {
         id: 'privacy-and-honesty',
         category: 'Privacy',
-        q: 'Is my resume private, and does StackMatch guarantee interviews?',
-        a: 'Your uploaded resumes, saved roles, and practice answers stay tied to your account only to power the tools you run, and you can delete your account and stored data anytime from Settings. As for results: no tool can guarantee a callback. StackMatch shows you the exact gaps against a JD, cleans up your resume and outreach, and helps you walk into interviews prepared.',
+        q: 'Is my resume private, and can I use my own LLM key?',
+        a: 'Your resumes and saved jobs stay tied to your account and can be deleted anytime from Settings. You can also bring your own API key (Gemini, Groq, OpenAI, or local Ollama) for every tool.',
     },
 ];
 
@@ -151,12 +151,11 @@ export const FAQ = () => {
                     <SectionIndex
                         number="03"
                         label="FAQ"
-                        title="Straight answers before you sign up."
+                        title="Common questions."
                     />
                 </Reveal>
 
                 <div className="mt-12 grid grid-cols-1 gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-12">
-                    {/* Left sticky column: category filters + direct support */}
                     <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
                         <div className="flex flex-wrap gap-2" role="tablist" aria-label="FAQ topics">
                             {FAQ_CATEGORIES.map((category) => {
@@ -193,11 +192,10 @@ export const FAQ = () => {
 
                         <div className="rounded-2xl border border-dashed border-[var(--color-rule)] bg-[var(--color-card)] p-5">
                             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">
-                                Still wondering?
+                                Need help?
                             </p>
                             <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-2)]">
-                                Have a question about a resume format, Overleaf template, or bug?
-                                Send a quick note directly.
+                                Questions about resume formats or bugs? Send us a quick email.
                             </p>
                             <a
                                 href="https://mail.google.com/mail/?view=cm&fs=1&to=stackmatch.support@gmail.com"
@@ -211,7 +209,6 @@ export const FAQ = () => {
                         </div>
                     </div>
 
-                    {/* Right accordion column */}
                     <div className="space-y-3 lg:col-span-8">
                         {filteredItems.map((item, idx) => (
                             <FAQRow

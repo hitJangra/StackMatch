@@ -10,7 +10,7 @@ const ACTION_WORDS = ['apply.', 'reach out.', 'interview.'];
 const PROOF_ITEMS = [
     'Tailored Overleaf .tex export',
     'Prep Roadmap PDF & AI checks',
-    'XYZ bullet enhancer & Outreach Hub',
+    'L1–L4 Verified Resume Lab & Outreach Hub',
 ];
 
 const MARQUEE_ROW_ONE = [
@@ -26,8 +26,8 @@ const MARQUEE_ROW_ONE = [
 
 const MARQUEE_ROW_TWO = [
     'India Cities & Remote',
-    'XYZ Bullet Enhancer',
-    'Standalone ATS Audit',
+    'L1–L4 Hallucination Gate',
+    'Hybrid ATS Scoring',
     'AI Answer Checks',
     'LinkedIn Referral DMs',
     'Cold Emails & App Q&As',
