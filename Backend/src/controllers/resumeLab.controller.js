@@ -1,89 +1,240 @@
-// resume lab controller
-const { PDFParse } = require("pdf-parse")
-const { auditResumeContent, enhanceBulletContent } = require("../services/ai.service")
+const { extractTextFromPdfBuffer } = require("../services/pdf.service")
+const {
+    auditResumeContent,
+    enhanceBulletContent,
+    tailorResumeBullets
+} = require("../services/ai.service")
+const {
+    extractResumeBullets,
+    partitionJdSkills,
+    findUnquantifiedBullets
+} = require("../services/faithfulness.service")
+const {
+    computeHybridATS,
+    computeSemanticPreservation
+} = require("../services/ats.service")
 
 const sanitizeStr = (val) => (typeof val === "string" ? val.trim() : "")
 const isInvalidType = (val) => val !== undefined && val !== null && typeof val !== "string"
 
-// audit full resume pdf or raw text
+function parseJsonField(val, fallback) {
+    if (val === undefined || val === null || val === "") return fallback
+    if (typeof val !== "string") return val
+    try {
+        return JSON.parse(val)
+    } catch {
+        return fallback
+    }
+}
+
+function getProviderConfig(req) {
+    return {
+        customApiKey: req.headers["x-ai-api-key"],
+        aiProvider: req.headers["x-ai-provider"] || "default",
+        aiModel: req.headers["x-ai-model"],
+        baseUrl: req.headers["x-ai-base-url"]
+    }
+}
+
+async function extractResumeFromRequest(req) {
+    if (req.file && req.file.buffer) {
+        try {
+            return await extractTextFromPdfBuffer(req.file.buffer)
+        } catch {
+            const err = new Error("Unable to parse uploaded PDF. Please upload a valid text-based PDF.")
+            err.status = 400
+            throw err
+        }
+    }
+    return sanitizeStr(req.body?.resumeText)
+}
+
 async function auditResumeController(req, res, next) {
     try {
-        let resumeText = ""
-
         if (req.body && isInvalidType(req.body.resumeText)) {
-            return res.status(400).json({
-                message: "resumeText must be a string."
-            })
+            return res.status(400).json({ message: "resumeText must be a string." })
         }
 
-        if (req.file && req.file.buffer) {
-            const parser = new PDFParse({ data: req.file.buffer })
-            const parsed = await parser.getText()
-            await parser.destroy()
-            resumeText = typeof parsed?.text === "string" ? parsed.text.trim() : ""
-        } else if (req.body && req.body.resumeText) {
-            resumeText = sanitizeStr(req.body.resumeText)
-        }
-
+        const resumeText = await extractResumeFromRequest(req)
         if (!resumeText || resumeText.length < 50) {
             return res.status(400).json({
                 message: "Please upload a valid text-based PDF resume or supply at least 50 characters of resume text."
             })
         }
 
-        const customApiKey = req.headers["x-ai-api-key"]
-        const aiProvider = req.headers["x-ai-provider"] || "default"
-        const aiModel = req.headers["x-ai-model"]
+        const providerConfig = getProviderConfig(req)
+        const audit = await auditResumeContent({ resumeText, ...providerConfig })
 
-        const audit = await auditResumeContent({
-            resumeText,
-            customApiKey,
-            aiProvider,
-            aiModel
-        })
-
-        return res.status(200).json({
-            success: true,
-            audit
-        })
+        return res.status(200).json({ success: true, audit })
     } catch (err) {
         next(err)
     }
 }
 
-// enhance a single bullet point
 async function enhanceBulletController(req, res, next) {
     try {
         const body = req.body && typeof req.body === "object" ? req.body : {}
-        const { bullet, targetRole } = body
+        const { bullet, targetRole, resumeText, jobDescription, confirmedMetric, mode } = body
 
         if (!bullet || typeof bullet !== "string" || bullet.trim().length < 5) {
             return res.status(400).json({
                 message: "Please provide a bullet point with at least 5 characters to enhance."
             })
         }
-
-        if (isInvalidType(targetRole)) {
-            return res.status(400).json({
-                message: "targetRole must be a string."
-            })
+        if (isInvalidType(targetRole) || isInvalidType(resumeText) || isInvalidType(jobDescription) || isInvalidType(confirmedMetric)) {
+            return res.status(400).json({ message: "Invalid input type provided." })
         }
 
-        const customApiKey = req.headers["x-ai-api-key"]
-        const aiProvider = req.headers["x-ai-provider"] || "default"
-        const aiModel = req.headers["x-ai-model"]
+        const cleanResume = sanitizeStr(resumeText)
+        const cleanJd = sanitizeStr(jobDescription)
+        const { missingSkills } = cleanJd
+            ? partitionJdSkills(cleanResume || bullet, cleanJd)
+            : { missingSkills: [] }
 
+        const providerConfig = getProviderConfig(req)
         const result = await enhanceBulletContent({
             bullet: bullet.trim(),
             targetRole: sanitizeStr(targetRole),
-            customApiKey,
-            aiProvider,
-            aiModel
+            resumeText: cleanResume,
+            missingSkills,
+            confirmedMetric: sanitizeStr(confirmedMetric),
+            mode: mode || "C3",
+            ...providerConfig
         })
 
         return res.status(200).json({
             success: true,
-            rewrites: result.rewrites || []
+            rewrites: result.rewrites || [],
+            verification: result.verification
+        })
+    } catch (err) {
+        next(err)
+    }
+}
+
+async function tailorResumeController(req, res, next) {
+    try {
+        const body = req.body && typeof req.body === "object" ? req.body : {}
+        const { jobDescription, mode = "C3" } = body
+
+        if (!jobDescription || typeof jobDescription !== "string" || jobDescription.trim().length < 30) {
+            return res.status(400).json({
+                message: "Please provide a target job description (at least 30 characters)."
+            })
+        }
+
+        const resumeText = await extractResumeFromRequest(req)
+        if (!resumeText || resumeText.length < 50) {
+            return res.status(400).json({
+                message: "Please upload a valid PDF resume or provide at least 50 characters of resume text."
+            })
+        }
+
+        const rawBullets = parseJsonField(body.bullets, null)
+        const bullets = Array.isArray(rawBullets) && rawBullets.length > 0
+            ? rawBullets.map(sanitizeStr).filter((b) => b.length >= 10)
+            : extractResumeBullets(resumeText)
+
+        if (bullets.length === 0) {
+            return res.status(400).json({
+                message: "Could not extract work-experience bullets from the resume."
+            })
+        }
+
+        const rawConfirmedSkills = parseJsonField(body.confirmedSkills, [])
+        const confirmedSkills = Array.isArray(rawConfirmedSkills)
+            ? Array.from(new Set(rawConfirmedSkills.map((s) => sanitizeStr(s).toLowerCase()).filter(Boolean)))
+            : []
+
+        const rawConfirmedMetrics = parseJsonField(body.confirmedMetrics, {})
+        const confirmedMetrics = {}
+        if (Array.isArray(rawConfirmedMetrics)) {
+            for (const entry of rawConfirmedMetrics) {
+                const idx = Number(entry?.index)
+                const metric = sanitizeStr(entry?.metric)
+                if (Number.isInteger(idx) && idx >= 0 && metric) confirmedMetrics[idx] = metric
+            }
+        } else if (rawConfirmedMetrics && typeof rawConfirmedMetrics === "object") {
+            for (const [k, v] of Object.entries(rawConfirmedMetrics)) {
+                const idx = Number(k)
+                const metric = sanitizeStr(v)
+                if (Number.isInteger(idx) && idx >= 0 && metric) confirmedMetrics[idx] = metric
+            }
+        }
+
+        const cleanJd = jobDescription.trim()
+        const providerConfig = getProviderConfig(req)
+
+        const beforeAts = await computeHybridATS({
+            resumeText,
+            jobDescription: cleanJd,
+            providerOptions: providerConfig
+        })
+
+        const confirmedSet = new Set(confirmedSkills)
+        const effectiveMatchedSkills = Array.from(new Set([...beforeAts.matchedSkills, ...confirmedSkills]))
+        const effectiveMissingSkills = beforeAts.missingSkills.filter((s) => !confirmedSet.has(s.toLowerCase()))
+
+        const tailorResult = await tailorResumeBullets({
+            bullets,
+            resumeText,
+            jobDescription: cleanJd,
+            matchedSkills: effectiveMatchedSkills,
+            missingSkills: effectiveMissingSkills,
+            confirmedSkills,
+            confirmedMetrics,
+            mode,
+            ...providerConfig
+        })
+
+        let rewrittenResumeText = resumeText
+        for (const item of tailorResult.bullets) {
+            rewrittenResumeText = rewrittenResumeText.replace(item.original, item.rewritten)
+        }
+        if (confirmedSkills.length > 0) {
+            rewrittenResumeText += `\nAdditional Verified Skills: ${confirmedSkills.join(", ")}`
+        }
+
+        const [afterAts, semanticPreservation] = await Promise.all([
+            computeHybridATS({
+                resumeText: rewrittenResumeText,
+                jobDescription: cleanJd,
+                explicitJdSkills: beforeAts.jdSkills,
+                providerOptions: providerConfig
+            }),
+            computeSemanticPreservation(
+                tailorResult.bullets.map((b) => b.original),
+                tailorResult.bullets.map((b) => b.rewritten),
+                providerConfig
+            )
+        ])
+
+        return res.status(200).json({
+            success: true,
+            mode: tailorResult.mode,
+            ats: {
+                before: beforeAts.atsScore,
+                after: afterAts.atsScore,
+                deltaATS: Number((afterAts.atsScore - beforeAts.atsScore).toFixed(2)),
+                skillCovBefore: beforeAts.skillCov,
+                skillCovAfter: afterAts.skillCov,
+                deltaSkillCov: Number((afterAts.skillCov - beforeAts.skillCov).toFixed(2)),
+                tfidfBefore: beforeAts.tfidfCos,
+                tfidfAfter: afterAts.tfidfCos,
+                semSimBefore: beforeAts.semSim,
+                semSimAfter: afterAts.semSim,
+                embeddingSource: afterAts.embeddingSource
+            },
+            semanticPreservation,
+            verification: tailorResult.summary,
+            diagnostics: tailorResult.diagnostics,
+            bullets: tailorResult.bullets,
+            humanInTheLoop: {
+                missingSkills: effectiveMissingSkills,
+                confirmedSkills,
+                unquantifiedBullets: findUnquantifiedBullets(bullets),
+                confirmedMetrics
+            }
         })
     } catch (err) {
         next(err)
@@ -92,5 +243,6 @@ async function enhanceBulletController(req, res, next) {
 
 module.exports = {
     auditResumeController,
-    enhanceBulletController
+    enhanceBulletController,
+    tailorResumeController
 }

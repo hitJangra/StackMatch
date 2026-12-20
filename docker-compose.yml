@@ -10,7 +10,10 @@ services:
       - PORT=3000
 
   frontend:
-    build: ./Frontend
+    build:
+      context: ./Frontend
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
     container_name: stackmatch-frontend
     restart: unless-stopped
     ports:

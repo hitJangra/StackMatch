@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import Lenis from 'lenis';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import {
     ArrowRight,
@@ -40,7 +39,7 @@ const PLATFORM_TOOLS = [
         id: 'match-jd',
         code: '02',
         name: 'Match a JD',
-        description: 'Score your resume against a JD, spot gaps, and export a tailored Overleaf .tex resume.',
+        description: 'Score your resume with Hybrid ATS, spot skill gaps, and export a tailored Overleaf .tex resume.',
         icon: FileCheck2,
         href: '#features',
     },
@@ -56,7 +55,7 @@ const PLATFORM_TOOLS = [
         id: 'resume-lab',
         code: '04',
         name: 'Resume Lab',
-        description: 'Run a standalone ATS audit without a JD and rewrite bullets in XYZ format.',
+        description: 'Tailor resumes with L1–L4 faithfulness verification, human-in-the-loop skill checks, and ATS audits.',
         icon: FileSearch,
         href: '#features',
     },
@@ -84,6 +83,18 @@ const NAV_LINKS = [
     { href: '#contact', label: 'Contact' },
 ];
 
+const ScrollReveal = ({ children }) => (
+    <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.45, ease: KINETIC_EASE }}
+        style={{ willChange: 'transform, opacity' }}
+    >
+        {children}
+    </motion.div>
+);
+
 const Landing = () => {
     const { theme, toggleTheme } = useTheme();
     const { user } = useAuth();
@@ -93,54 +104,19 @@ const Landing = () => {
     const [isScrolled, setIsScrolled] = useState(false);
 
     const dropdownRef = useRef(null);
-    const lenisRef = useRef(null);
 
     const { scrollYProgress } = useScroll();
     const scaleX = useSpring(scrollYProgress, {
-        stiffness: 220,
-        damping: 30,
+        stiffness: 240,
+        damping: 32,
         restDelta: 0.001,
     });
 
-    // Initialize Lenis momentum smooth scroll for the landing page
     useEffect(() => {
-        const lenis = new Lenis({
-            duration: 1.15,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            orientation: 'vertical',
-            gestureOrientation: 'vertical',
-            smoothWheel: true,
-            wheelMultiplier: 0.95,
-            touchMultiplier: 1.5,
-        });
-
-        lenisRef.current = lenis;
-        let rafId = 0;
-
-        function raf(time) {
-            lenis.raf(time);
-            rafId = window.requestAnimationFrame(raf);
-        }
-
-        rafId = window.requestAnimationFrame(raf);
-
+        document.body.style.overflow = menuOverlayOpen || activeModal ? 'hidden' : '';
         return () => {
-            window.cancelAnimationFrame(rafId);
-            lenis.destroy();
-            lenisRef.current = null;
+            document.body.style.overflow = '';
         };
-    }, []);
-
-    // Pause Lenis scroll while a full-screen overlay or legal modal is open
-    useEffect(() => {
-        const lenis = lenisRef.current;
-        if (!lenis) return;
-
-        if (menuOverlayOpen || activeModal) {
-            lenis.stop();
-        } else {
-            lenis.start();
-        }
     }, [menuOverlayOpen, activeModal]);
 
     useEffect(() => {
@@ -177,13 +153,6 @@ const Landing = () => {
         setToolsOpen(false);
         setMenuOverlayOpen(false);
 
-        const lenis = lenisRef.current;
-        if (lenis) {
-            lenis.start();
-            lenis.scrollTo(target, { offset: target === 0 ? 0 : -72 });
-            return;
-        }
-
         if (target === 0) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
@@ -191,7 +160,8 @@ const Landing = () => {
 
         const el = document.querySelector(target);
         if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
+            const top = el.getBoundingClientRect().top + window.scrollY - 72;
+            window.scrollTo({ top, behavior: 'smooth' });
         }
     }
 
@@ -392,7 +362,6 @@ const Landing = () => {
                 />
             </header>
 
-            {/* Full-screen editorial menu overlay for mobile & tablet */}
             <AnimatePresence>
                 {menuOverlayOpen ? (
                     <motion.div
@@ -518,10 +487,18 @@ const Landing = () => {
 
             <main>
                 <Hero isAuthenticated={Boolean(user)} />
-                <FeatureDeck />
-                <HowItWorks />
-                <FAQ />
-                <ClosingCTA />
+                <ScrollReveal>
+                    <FeatureDeck />
+                </ScrollReveal>
+                <ScrollReveal>
+                    <HowItWorks />
+                </ScrollReveal>
+                <ScrollReveal>
+                    <FAQ />
+                </ScrollReveal>
+                <ScrollReveal>
+                    <ClosingCTA />
+                </ScrollReveal>
             </main>
 
             <Footer activeModal={activeModal} setActiveModal={setActiveModal} />

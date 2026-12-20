@@ -1,31 +1,51 @@
-// mongoose library
 const mongoose = require("mongoose")
 
-// define schema for registered users
 const userSchema = new mongoose.Schema({
-    // unique username
     username: {
         type: String,
-        unique: [ true, "username already taken" ],
+        unique: [true, "username already taken"],
         required: true,
+        trim: true
     },
-
-    // unique email address
     email: {
         type: String,
-        unique: [ true, "Account already exists with this email address" ],
+        unique: [true, "Account already exists with this email address"],
         required: true,
+        lowercase: true,
+        trim: true
     },
-
-    // hashed password string
     password: {
         type: String,
-        required: true
+        default: null
+    },
+    authProvider: {
+        type: String,
+        enum: ["local", "google"],
+        default: "local"
+    },
+    googleId: {
+        type: String,
+        unique: true,
+        sparse: true
+    },
+    avatar: {
+        type: String,
+        default: ""
+    },
+    isVerified: {
+        type: Boolean,
+        default: false
+    },
+    verificationOtpHash: {
+        type: String,
+        default: null
+    },
+    verificationOtpExpires: {
+        type: Date,
+        default: null
     }
-})
+}, { timestamps: true })
 
-// compile user schema into model
 const userModel = mongoose.model("users", userSchema)
 
-// export model for auth controller
 module.exports = userModel

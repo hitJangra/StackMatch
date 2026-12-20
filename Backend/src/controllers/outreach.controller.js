@@ -1,4 +1,3 @@
-// outreach controller using unified ai service
 const { generateOutreachContent } = require("../services/ai.service")
 
 const sanitizeStr = (val) => (typeof val === "string" ? val.trim() : "")
@@ -17,7 +16,6 @@ async function generateOutreachController(req, res, next) {
             customQuestion
         } = body
 
-        // Validate type
         const validTypes = ["referral_dm", "cold_email", "cover_letter", "app_qa"]
         if (!type || typeof type !== "string" || !validTypes.includes(type)) {
             return res.status(400).json({
@@ -25,7 +23,6 @@ async function generateOutreachController(req, res, next) {
             })
         }
 
-        // Validate that string fields, if passed, are strings (guard against {"$gt": ""} NoSQL objects)
         if (
             isInvalidType(company) ||
             isInvalidType(role) ||
@@ -39,10 +36,10 @@ async function generateOutreachController(req, res, next) {
             })
         }
 
-        // Read optional custom BYOK credentials from headers
         const customApiKey = req.headers["x-ai-api-key"]
         const aiProvider = req.headers["x-ai-provider"] || "default"
         const aiModel = req.headers["x-ai-model"]
+        const baseUrl = req.headers["x-ai-base-url"]
 
         const result = await generateOutreachContent({
             type,
@@ -54,7 +51,8 @@ async function generateOutreachController(req, res, next) {
             customQuestion: sanitizeStr(customQuestion),
             customApiKey,
             aiProvider,
-            aiModel
+            aiModel,
+            baseUrl
         })
 
         return res.status(200).json({
